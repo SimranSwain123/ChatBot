@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuleBot - Dynamic Rule-Based Chatbot & NLP Engine Visualizer</title>
+    <meta name="description" content="An interactive, rule-based chatbot demonstrating pattern matching, regex matching, contextual conversation flows, and dynamic theme switching.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-dark">
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <h1>
+            <span>🤖</span> RuleBot <span class="badge">NLP v1.0</span>
+        </h1>
+        <div class="theme-controls">
+            <span style="font-size: 0.8rem; color: var(--text-secondary); align-self: center; margin-right: 0.5rem;">THEME:</span>
+            <button class="theme-btn active" id="theme-dark-btn" onclick="setAppTheme('dark')">Dark</button>
+            <button class="theme-btn" id="theme-light-btn" onclick="setAppTheme('light')">Light</button>
+            <button class="theme-btn" id="theme-cyberpunk-btn" onclick="setAppTheme('cyberpunk')">Cyberpunk</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-container">
+
+        <!-- LEFT PANEL: Presenter Guide & Demo HUD -->
+        <aside class="panel-card left-panel" aria-label="Presenter Guide">
+            <div class="panel-header">
+                <h2><span>📋</span> Presenter HUD</h2>
+                <span class="badge" id="hud-status">READY</span>
+            </div>
+            <div class="panel-body">
+                <div class="hud-timer-bar">
+                    <span>DEMO TIMER:</span>
+                    <span class="timer-count" id="demo-timer">02:00</span>
+                </div>
+
+                <div class="simulation-controls" style="margin-bottom: 1.5rem;">
+                    <button class="sim-btn active" id="btn-start-demo" onclick="togglePresenterTimer()">
+                        <span>Start Demo Script</span>
+                        <span id="demo-play-icon">▶</span>
+                    </button>
+                    <button class="sim-btn" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.2);" onclick="resetDemo()">
+                        <span>Reset Presentation</span>
+                        <span>🔄</span>
+                    </button>
+                </div>
+
+                <h3 class="hud-section-title">2-Min Video Script</h3>
+                <ul class="talking-points" id="talking-points-list">
+                    <li class="active" id="point-1">
+                        <strong>0:00 - 0:30 | Setup & Greeting</strong>
+                        Explain the project and send a simple greeting to show basic keyword matching.
+                        <button class="chip" style="margin-top: 0.4rem; width: 100%; text-align: center; border-color: var(--accent);" onclick="runDemoStep(1)">
+                            ⚡ Auto-Play Step 1
+                        </button>
+                    </li>
+                    <li id="point-2">
+                        <strong>0:30 - 1:00 | Contextual Flow</strong>
+                        Demonstrate stateful logic by asking for a joke, then replying to check how the bot handles yes/no answers.
+                        <button class="chip" style="margin-top: 0.4rem; width: 100%; text-align: center; border-color: var(--accent);" onclick="runDemoStep(2)">
+                            ⚡ Auto-Play Step 2
+                        </button>
+                    </li>
+                    <li id="point-3">
+                        <strong>1:00 - 1:30 | Action Execution</strong>
+                        Show how the engine parses inputs to execute code actions, like dynamically changing themes.
+                        <button class="chip" style="margin-top: 0.4rem; width: 100%; text-align: center; border-color: var(--accent);" onclick="runDemoStep(3)">
+                            ⚡ Auto-Play Step 3
+                        </button>
+                    </li>
+                    <li id="point-4">
+                        <strong>1:30 - 2:00 | Engine Explanation</strong>
+                        Direct attention to the right panel to show how patterns are scored and matching cards highlight live.
+                        <button class="chip" style="margin-top: 0.4rem; width: 100%; text-align: center; border-color: var(--accent);" onclick="runDemoStep(4)">
+                            ⚡ Auto-Play Step 4
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- CENTER PANEL: Chat Terminal -->
+        <section class="panel-card center-panel" aria-label="Chat Terminal">
+            <div class="panel-header">
+                <h2>
+                    <span class="pulse-dot" id="bot-status-dot"></span>
+                    <span>RuleBot Console</span>
+                </h2>
+                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">ONLINE</span>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages-container">
+                <!-- Messages will be appended here dynamically -->
+            </div>
+
+            <!-- Quick Suggestions chips -->
+            <div class="suggestion-chips" id="suggestions-chips-container">
+                <button class="chip" onclick="sendSuggestedMessage('Hello!')">👋 Hello</button>
+                <button class="chip" onclick="sendSuggestedMessage('How do you work?')">🧠 NLP Explanation</button>
+                <button class="chip" onclick="sendSuggestedMessage('Tell me a joke')">🎭 Tell me a joke</button>
+                <button class="chip" onclick="sendSuggestedMessage('Switch to cyberpunk theme')">🎨 Cyberpunk Mode</button>
+                <button class="chip" onclick="sendSuggestedMessage('What time is it?')">⏰ Check Time</button>
+                <button class="chip" onclick="sendSuggestedMessage('Help')">💡 Show Commands</button>
+            </div>
+
+            <div class="chat-input-area">
+                <form class="chat-form" id="chat-submit-form" onsubmit="handleChatSubmit(event)">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chat-input-box" 
+                        placeholder="Type a message or click a suggestion..." 
+                        autocomplete="off"
+                        required
+                    />
+                    <button type="submit" class="send-btn">
+                        <span>Send</span>
+                        <span>🚀</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: Rules Engine Visualizer -->
+        <aside class="panel-card right-panel" aria-label="Rules Visualizer">
+            <div class="panel-header">
+                <h2><span>🔍</span> Match Tracer</h2>
+                <span class="badge" id="match-score-badge">SCORE: 0.0</span>
+            </div>
+            <div class="panel-body" style="padding: 1rem;">
+                
+                <!-- Active Context alert bubble -->
+                <div class="context-alert" id="active-context-alert">
+                    ⚠️ <strong>Active Context:</strong> <span id="active-context-label">None</span>
+                    <br><span style="font-size: 0.75rem; opacity: 0.8;">Bot is waiting for joke feedback (yes/no patterns).</span>
+                </div>
+
+                <div class="visualizer-log">
+                    <div class="visualizer-title">Parser Trace</div>
+                    <div class="matching-engine-flow">
+                        <div class="flow-step">
+                            <span>Input String:</span>
+                            <span class="val" id="trace-input" style="color: var(--text-primary);">None</span>
+                        </div>
+                        <div class="flow-step">
+                            <span>Match Method:</span>
+                            <span class="val" id="trace-method">None</span>
+                        </div>
+                        <div class="flow-step">
+                            <span>Pattern Tested:</span>
+                            <span class="val" id="trace-pattern" style="font-size: 0.7rem; font-family: var(--font-mono);">None</span>
+                        </div>
+                        <div class="flow-step matched" id="trace-matched-rule-step">
+                            <span>Matched Rule ID:</span>
+                            <span class="val" id="trace-rule-id" style="font-weight: 700; color: #fff;">None</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visualizer-title" style="margin-bottom: 0.5rem;">Rules Database</div>
+                <div class="rules-db-list" id="rules-list-container">
+                    <!-- Rule cards will be populated dynamically from bot.js -->
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Include JavaScript dependencies -->
+    <script src="bot.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
